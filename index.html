@@ -27,6 +27,42 @@
     </section>
   </main>
 
+  <script>
+    (function () {
+      var offerLink = document.querySelector('.primary-link');
+      if (!offerLink) return;
+
+      offerLink.addEventListener('click', function () {
+        var incoming = new URLSearchParams(window.location.search);
+        var destination = new URL(offerLink.href);
+
+        // Forward Google Ads click ID and supported ClickBank campaign parameters.
+        var allowedParams = [
+          'gclid', 'traffic_source', 'traffic_type', 'campaign',
+          'adgroup', 'ad', 'creative',
+          'aff_sub1', 'aff_sub2', 'aff_sub3', 'aff_sub4', 'aff_sub5'
+        ];
+
+        allowedParams.forEach(function (name) {
+          var value = incoming.get(name);
+          if (value) destination.searchParams.set(name, value);
+        });
+
+        // Identify Google paid traffic when an auto-tagged Google click is present.
+        if (incoming.get('gclid')) {
+          if (!destination.searchParams.has('traffic_source')) {
+            destination.searchParams.set('traffic_source', 'google');
+          }
+          if (!destination.searchParams.has('traffic_type')) {
+            destination.searchParams.set('traffic_type', 'paid');
+          }
+        }
+
+        offerLink.href = destination.toString();
+      });
+    })();
+  </script>
+
   <footer class="site-footer">
     <nav aria-label="Legal and site information">
       <a href="affiliate-disclosure.html">Affiliate Disclosure</a>
